@@ -1,12 +1,34 @@
 import sys
 
-books: dict[str, str] = {}
 
-books["Война и мир"] = "Толстой"
-books["Анна Каренина"] = "Толстой" 
-books["Смерть Ивана Ильича"] = "Толстой"   # тот же автор — разные ключи, ок
-books["Преступление и наказание"] = "Достоевский"
-books["Идиот"] = "Достоевский"
+class LibraryError(Exception):
+    """Базовая ошибка библиотеки."""
+    pass
+
+
+class InvalidAction(LibraryError):
+    """Неизвестная команда."""
+    pass
+
+
+class InvalidParams(LibraryError):
+    """Некорректные параметры команды."""
+    pass
+
+
+class InvalidSortParam(InvalidParams):
+    """Неверный параметр сортировки (не name/author)."""
+    pass
+
+
+books: dict[str, str] = {
+    "Война и мир": "Толстой",
+    "Анна Каренина": "Толстой",
+    "Смерть Ивана Ильича": "Толстой",
+    "Преступление и наказание": "Достоевский",
+    "Идиот": "Достоевский",
+}
+
 
 def add_book(name: str, author: str) -> None:
     """Добавляет книгу в библиотеку."""
@@ -23,21 +45,23 @@ def show_books(books: dict[str, str]) -> None:
 def show_authors(books: dict[str, str]) -> None:
     """Показать список всех уникальных авторов."""
     unique_authors: set[str] = set(books.values())
-
     print("Список всех уникальных авторов:")
     for author in unique_authors:
         print(f"Имя: {author}")
 
+
 def do_sort(by: str) -> None:
     """Сортирует книги по name или author, подготавливая строки через map."""
     if by not in ("name", "author"):
-        print("Укажите параметр сортировки: name или author")
-        sys.exit(1)
+        raise InvalidSortParam(
+            f"Неверный параметр сортировки: {by!r}. Ожидается: name или author"
+        )
 
     key_index = 0 if by == "name" else 1
     lines = map(lambda item: f"{item[0]} — {item[1]}", books.items())
     for line in sorted(lines, key=lambda s: s.split(" — ")[key_index].lower()):
         print(line)
+
 
 def do_filter(query: str) -> None:
     """Фильтрует книги по подстроке (название или автор) через filter."""
@@ -50,22 +74,24 @@ def do_filter(query: str) -> None:
     for line in lines:
         print(line)
 
+
 def run_cli() -> None:
     """Режим командной строки: python script.py <action> [параметр]."""
     action = sys.argv[1]
 
-    if action == "filter":
-        if len(sys.argv) < 3:
-            print("Для filter нужна строка: filter <строка>")
-            sys.exit(1)
-        do_filter(sys.argv[2])
-    elif action == "sort":
-        if len(sys.argv) < 3:
-            print("Для sort нужен параметр: sort name|author")
-            sys.exit(1)
-        do_sort(sys.argv[2])
-    else:
-        print(f"Неизвестное действие: {action}")
+    try:
+        if action == "filter":
+            if len(sys.argv) < 3:
+                raise InvalidParams("Не передан текст фильтра: filter <строка>")
+            do_filter(sys.argv[2])
+        elif action == "sort":
+            if len(sys.argv) < 3:
+                raise InvalidParams("Не передан параметр сортировки: sort name|author")
+            do_sort(sys.argv[2])
+        else:
+            raise InvalidAction(f"Неизвестная команда: {action}")
+    except LibraryError as e:
+        print(f"Ошибка: {e}")
         sys.exit(1)
 
 
@@ -95,25 +121,26 @@ def run_menu() -> None:
         elif choice == "4":
             raw = input("Введите filter <строка> или sort name|author: ").strip()
             args = raw.split()
-            if not args:
-                print("Аргументы не введены\n")
-                continue
 
-            action = args[0]
-            params = args[1:]
+            try:
+                if not args:
+                    raise InvalidParams("Аргументы не введены")
 
-            if action == "filter":
-                if not params:
-                    print("Укажите строку для filter\n")
-                else:
+                action = args[0]
+                params = args[1:]
+
+                if action == "filter":
+                    if not params:
+                        raise InvalidParams("Не передан текст фильтра для filter")
                     do_filter(" ".join(params))
-            elif action == "sort":
-                if not params:
-                    print("Укажите name или author для sort\n")
-                else:
+                elif action == "sort":
+                    if not params:
+                        raise InvalidParams("Не передан параметр сортировки для sort")
                     do_sort(params[0])
-            else:
-                print(f"Неизвестное действие: {action}\n")
+                else:
+                    raise InvalidAction(f"Неизвестная команда: {action}")
+            except LibraryError as e:
+                print(f"Ошибка: {e}\n")
 
         elif choice == "5":
             print("Выход из программы")
