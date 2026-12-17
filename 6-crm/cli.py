@@ -1,7 +1,7 @@
 """CLI-интерфейс CRM."""
 
 
-from orders import create_order, list_orders, remove_order, edit_order
+from orders import create_order, list_orders, remove_order
 
 def add_order() -> None:
     """Ввод данных и создание заказа."""
