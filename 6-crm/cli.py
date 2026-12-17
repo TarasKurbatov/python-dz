@@ -1,7 +1,6 @@
 """CLI-интерфейс CRM."""
+from orders import create_order, list_orders, edit_order, remove_order
 
-
-from orders import create_order, list_orders, remove_order
 
 def add_order() -> None:
     """Ввод данных и создание заказа."""
@@ -13,7 +12,6 @@ def add_order() -> None:
         print("Ошибка: сумма должна быть числом")
         return
 
-
     email = input("Email: ").strip()
 
     raw_tags = input("Теги через пробел (Enter — без тегов): ").strip()
@@ -24,6 +22,7 @@ def add_order() -> None:
 
     order = create_order(title, amount, email, tags=tags, due=due)
     print(f"Создан заказ #{order['id']}: {order['title']} на сумму {order['amount']} руб")
+
 
 def show_orders() -> None:
     """Показать все заказы."""
@@ -42,11 +41,11 @@ def show_orders() -> None:
 
 def change_order() -> None:
     """Редактировать заказ по id."""
-
     try:
         order_id = int(input("ID заказа: "))
     except ValueError:
         print("Ошибка: ID должен быть целым числом")
+        return
 
     print("Что изменить? (title / amount / email / status)")
     field = input("Поле: ").strip()
@@ -54,7 +53,11 @@ def change_order() -> None:
     if field == "title":
         value = input("Новое название: ").strip()
     elif field == "amount":
-        value = float(input("Новая сумма: ").replace(",", "."))
+        try:
+            value = float(input("Новая сумма: ").replace(",", "."))
+        except ValueError:
+            print("Ошибка: сумма должна быть числом")
+            return
     elif field == "email":
         value = input("Новый email: ").strip()
     elif field == "status":
@@ -69,22 +72,23 @@ def change_order() -> None:
     else:
         print(f"Заказ #{order_id} обновлён: {order['title']}")
 
+
 def delete_order() -> None:
-    """Показать все заказы."""
+    """Удалить заказ по id."""
     try:
         order_id = int(input("ID заказа: "))
-
-        if remove_order(order_id):
-                print(f"Заказ #{order_id} удалён")
-            else:
-                print(f"Заказ #{order_id} не найден")
     except ValueError:
         print("Ошибка: ID должен быть целым числом")
         return
 
+    if remove_order(order_id):
+        print(f"Заказ #{order_id} удалён")
+    else:
+        print(f"Заказ #{order_id} не найден")
 
 
 def main() -> None:
+    """Точка входа CLI."""
     while True:
         print("1. Добавить заказ")
         print("2. Показать все заказы")
