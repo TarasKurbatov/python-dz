@@ -1,12 +1,19 @@
 """CLI-интерфейс CRM."""
 
 
-from orders import create_order, list_orders, remove_order
+from orders import create_order, list_orders, remove_order, edit_order
 
 def add_order() -> None:
     """Ввод данных и создание заказа."""
     title = input("Название заказа: ").strip()
-    amount = float(input("Сумма: ").replace(",", "."))
+
+    try:
+        amount = float(input("Сумма: ").replace(",", "."))
+    except ValueError:
+        print("Ошибка: сумма должна быть числом")
+        return
+
+
     email = input("Email: ").strip()
 
     raw_tags = input("Теги через пробел (Enter — без тегов): ").strip()
@@ -35,7 +42,12 @@ def show_orders() -> None:
 
 def change_order() -> None:
     """Редактировать заказ по id."""
-    order_id = int(input("ID заказа: "))
+
+    try:
+        order_id = int(input("ID заказа: "))
+    except ValueError:
+        print("Ошибка: ID должен быть целым числом")
+
     print("Что изменить? (title / amount / email / status)")
     field = input("Поле: ").strip()
 
@@ -59,11 +71,16 @@ def change_order() -> None:
 
 def delete_order() -> None:
     """Показать все заказы."""
-    order_id = int(input("ID заказа: "))
-    if remove_order(order_id):
-        print(f"Заказ #{order_id} удалён")
-    else:
-        print(f"Заказ #{order_id} не найден")
+    try:
+        order_id = int(input("ID заказа: "))
+
+        if remove_order(order_id):
+                print(f"Заказ #{order_id} удалён")
+            else:
+                print(f"Заказ #{order_id} не найден")
+    except ValueError:
+        print("Ошибка: ID должен быть целым числом")
+        return
 
 
 
